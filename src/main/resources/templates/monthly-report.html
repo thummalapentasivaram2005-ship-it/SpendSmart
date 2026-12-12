@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>SpendSmart - Monthly Report</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f6;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .summary {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .summary .card {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .income { color: #16a085; }
+        .expense { color: #e74c3c; }
+        .savings { color: #2980b9; }
+
+        input, select, button {
+            padding: 12px;
+            margin: 8px 0;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #16a085;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        a {
+            color: #16a085;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Monthly Financial Report</h1>
+
+    <div class="card">
+        <h2>Select Month</h2>
+
+        <form th:action="@{/reports/monthly}" method="get">
+
+            <select name="month" required>
+                <option value="1" th:selected="${selectedMonth == 1}">January</option>
+                <option value="2" th:selected="${selectedMonth == 2}">February</option>
+                <option value="3" th:selected="${selectedMonth == 3}">March</option>
+                <option value="4" th:selected="${selectedMonth == 4}">April</option>
+                <option value="5" th:selected="${selectedMonth == 5}">May</option>
+                <option value="6" th:selected="${selectedMonth == 6}">June</option>
+                <option value="7" th:selected="${selectedMonth == 7}">July</option>
+                <option value="8" th:selected="${selectedMonth == 8}">August</option>
+                <option value="9" th:selected="${selectedMonth == 9}">September</option>
+                <option value="10" th:selected="${selectedMonth == 10}">October</option>
+                <option value="11" th:selected="${selectedMonth == 11}">November</option>
+                <option value="12" th:selected="${selectedMonth == 12}">December</option>
+            </select>
+
+            <input type="number"
+                   name="year"
+                   th:value="${selectedYear}"
+                   min="2000"
+                   max="2100"
+                   required>
+
+            <button type="submit">Generate Report</button>
+        </form>
+        <div style="margin: 20px 0;">
+    <a th:href="@{/reports/monthly/pdf(month=${selectedMonth},year=${selectedYear})}"
+       style="background: #2563eb;
+              color: white;
+              padding: 10px 18px;
+              text-decoration: none;
+              border-radius: 6px;
+              display: inline-block;">
+        Download PDF Report
+    </a>
+</div>
+    </div>
+
+    <div class="summary">
+
+        <div class="card">
+            <h3>Total Income</h3>
+            <h2 class="income">
+                ₹<span th:text="${income}"></span>
+            </h2>
+        </div>
+
+        <div class="card">
+            <h3>Total Expenses</h3>
+            <h2 class="expense">
+                ₹<span th:text="${expenses}"></span>
+            </h2>
+        </div>
+
+        <div class="card">
+            <h3>Monthly Savings</h3>
+            <h2 class="savings">
+                ₹<span th:text="${savings}"></span>
+            </h2>
+        </div>
+
+    </div>
+
+    <div class="card">
+        <h2>Highest Spending Category</h2>
+
+        <h3 th:text="${highestCategory}"></h3>
+
+        <p>
+            Amount:
+            ₹<strong th:text="${highestAmount}"></strong>
+        </p>
+    </div>
+    <div class="card">
+    <h2>Spending Category Distribution</h2>
+    <canvas id="categoryPieChart"></canvas>
+</div>
+
+    <div class="card">
+        <h2>Category-wise Expense Breakdown</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Amount Spent</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr th:each="item : ${categoryExpenses}">
+                    <td th:text="${item[0]}"></td>
+                    <td th:text="${item[1]}"></td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(categoryExpenses)}">
+                    <td colspan="2">No expenses for this month.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="card">
+        <div class="card">
+    <h2>Smart Spending Insights</h2>
+    <div class="card">
+    <h2>Monthly Expense Comparison</h2>
+
+    <canvas id="expenseComparisonChart"></canvas>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script th:inline="javascript">
+
+    const categoryLabels = /*[[${categoryLabels}]]*/ [];
+
+    const categoryAmounts = /*[[${categoryAmounts}]]*/ [];
+
+    new Chart(document.getElementById('categoryPieChart'), {
+        type: 'pie',
+
+        data: {
+            labels: categoryLabels,
+
+            datasets: [{
+                label: 'Category Expenses',
+                data: categoryAmounts
+            }]
+        },
+
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+
+</script>
+<script th:inline="javascript">
+    const previousExpenses = /*[[${previousExpenses}]]*/ 0;
+    const currentExpenses = /*[[${expenses}]]*/ 0;
+
+    const previousLabel = /*[['${previousMonthLabel}']]*/ 'Previous Month';
+    const currentLabel = /*[['${currentMonthLabel}']]*/ 'Current Month';
+
+    new Chart(document.getElementById('expenseComparisonChart'), {
+        type: 'bar',
+        data: {
+            labels: [previousLabel, currentLabel],
+            datasets: [{
+                label: 'Expenses (₹)',
+                data: [previousExpenses, currentExpenses],
+                backgroundColor: ['#f59e0b', '#2563eb']
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+    <p>
+        <strong>Savings Percentage:</strong>
+        <span th:text="${#numbers.formatDecimal(savingsPercentage, 1, 2)} + '%'"></span>
+    </p>
+
+    <p>
+        <strong>Previous Month Expenses:</strong>
+        ₹<span th:text="${previousExpenses}"></span>
+    </p>
+
+    <p>
+        <strong>Expense Change:</strong>
+        <span th:text="${#numbers.formatDecimal(expenseChange, 1, 2)} + '%'"></span>
+    </p>
+
+    <p>
+        <strong>Spending Suggestion:</strong>
+        <span th:text="${spendingSuggestion}"></span>
+    </p>
+</div>
+    <h2>Individual Expense Details</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Transaction Title</th>
+                <th>Category</th>
+                <th>Date</th>
+                <th>Amount</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr th:each="item : ${monthlyTransactions}">
+                <td th:text="${item.title}"></td>
+                <td th:text="${item.category}"></td>
+                <td th:text="${item.date}"></td>
+                <td th:text="${item.amount}"></td>
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(monthlyTransactions)}">
+                <td colspan="4">No expense transactions found.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+    <a th:href="@{/dashboard}">Back to Dashboard</a>
+
+</div>
+</body>
+</html>

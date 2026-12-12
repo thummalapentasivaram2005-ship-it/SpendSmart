@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>SpendSmart - My Profile</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f6;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #16a085;
+        }
+
+        .detail {
+            padding: 15px;
+            margin: 15px 0;
+            background: #f4f7f6;
+            border-radius: 6px;
+        }
+
+        .detail strong {
+            display: block;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 18px;
+            background: #16a085;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>My Profile</h1>
+        <p style="color: green;"
+   th:if="${param.passwordChanged}">
+    Password changed successfully!
+</p>
+        <p style="color: green;"
+   th:if="${success}"
+   th:text="${success}">
+</p>
+
+        <div class="detail">
+            <strong>Username</strong>
+            <span th:text="${user.username}"></span>
+        </div>
+
+        <div class="detail">
+            <strong>Email Address</strong>
+            <span th:text="${user.email}"></span>
+        </div>
+
+        <a th:href="@{/profile/edit}">Edit Profile</a>
+        <a th:href="@{/profile/change-password}">
+    Change Password
+</a>
+
+<a th:href="@{/dashboard}">Back to Dashboard</a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

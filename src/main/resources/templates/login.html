@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpendSmart | Login</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f0f4f8;
+        }
+
+        .login-box {
+            width: 350px;
+            padding: 35px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #16a085;
+            margin-bottom: 10px;
+        }
+
+        p {
+            text-align: center;
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 18px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #16a085;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #13856e;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-box">
+        <a th:href="@{/forgot-password}">Forgot Password?</a>
+        <h1>SpendSmart</h1>
+        <p>Manage your money wisely</p>
+
+       <form th:action="@{/login}" method="post">
+        <div th:if="${param.error}"
+     style="color: red; text-align: center; margin-bottom: 15px;">
+    Invalid username or password.
+</div>
+<div th:if="${param.resetSuccess}"
+     style="color: green; text-align: center; margin-bottom: 15px;">
+    Password reset successful! Please login with your new password.
+</div>
+    
+            <label>Username</label>
+            <input type="text" name="username"
+                   placeholder="Enter username" required>
+
+            <label>Password</label>
+            <input type="password" name="password"
+                   placeholder="Enter password" required>
+
+            <button type="submit">Sign In</button>
+
+               </form>
+
+        <p style="margin-top: 20px;">
+            Don't have an account?
+            <a th:href="@{/register}" style="color: #16a085;">
+                Create Account
+            </a>
+        </p>
+
+    </div>
+
+</body>
+</html>
