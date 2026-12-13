@@ -40,10 +40,10 @@ public class PasswordResetController {
 
         } catch (IllegalArgumentException e) {
             // Keep the response generic for security.
-       } catch (org.springframework.mail.MailException e) {
-    System.err.println("EMAIL ERROR DETAILS:");
-    e.printStackTrace();
-}
+        } catch (Exception e) {
+            System.err.println("EMAIL ERROR DETAILS:");
+            e.printStackTrace();
+        }
 
         model.addAttribute(
                 "message",
