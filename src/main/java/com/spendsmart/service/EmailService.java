@@ -18,12 +18,11 @@ public class EmailService {
     private final String appBaseUrl;
 
     public EmailService(
-            RestClient.Builder builder,
             @Value("${BREVO_API_KEY:}") String apiKey,
             @Value("${BREVO_SENDER_EMAIL:}") String senderEmail,
             @Value("${APP_BASE_URL:https://spendsmart-llut.onrender.com}") String appBaseUrl) {
 
-        this.restClient = builder.build();
+        this.restClient = RestClient.create();
         this.apiKey = apiKey;
         this.senderEmail = senderEmail;
         this.appBaseUrl = appBaseUrl;
@@ -33,38 +32,34 @@ public class EmailService {
 
         if (apiKey.isBlank() || senderEmail.isBlank()) {
             throw new IllegalStateException(
-                "Brevo API key or sender email is missing"
-            );
+                    "Brevo API key or sender email is missing");
         }
 
         String resetLink = appBaseUrl
                 + "/reset-password?token=" + token;
 
         Map<String, Object> payload = Map.of(
-            "sender", Map.of(
-                "name", "SpendSmart",
-                "email", senderEmail
-            ),
-            "to", List.of(
-                Map.of("email", email)
-            ),
-            "subject", "SpendSmart - Password Reset",
-            "textContent",
+                "sender", Map.of(
+                        "name", "SpendSmart",
+                        "email", senderEmail),
+                "to", List.of(
+                        Map.of("email", email)),
+                "subject", "SpendSmart - Password Reset",
+                "textContent",
                 "Hello,\n\n"
-                + "We received a request to reset your SpendSmart password.\n\n"
-                + "Click this link to reset your password:\n"
-                + resetLink + "\n\n"
-                + "This link expires in 30 minutes.\n\n"
-                + "If you did not request this, ignore this email.\n\n"
-                + "Regards,\nSpendSmart Team"
-        );
+                        + "We received a request to reset your SpendSmart password.\n\n"
+                        + "Click this link to reset your password:\n"
+                        + resetLink + "\n\n"
+                        + "This link expires in 30 minutes.\n\n"
+                        + "If you did not request this, ignore this email.\n\n"
+                        + "Regards,\nSpendSmart Team");
 
         restClient.post()
-            .uri("https://api.brevo.com/v3/smtp/email")
-            .header("api-key", apiKey)
-            .contentType(MediaType.APPLICATION_JSON)
-            .body(payload)
-            .retrieve()
-            .toBodilessEntity();
+                .uri("https://api.brevo.com/v3/smtp/email")
+                .header("api-key", apiKey)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(payload)
+                .retrieve()
+                .toBodilessEntity();
     }
 }
