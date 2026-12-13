@@ -70,26 +70,41 @@
         button:hover {
             background: #13856e;
         }
+
+        .forgot-link {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            color: #16a085;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .forgot-link:hover {
+            text-decoration: underline;
+        }
     </style>
 </head>
 
 <body>
 
     <div class="login-box">
-        <a th:href="@{/forgot-password}">Forgot Password?</a>
+
         <h1>SpendSmart</h1>
         <p>Manage your money wisely</p>
 
-       <form th:action="@{/login}" method="post">
-        <div th:if="${param.error}"
-     style="color: red; text-align: center; margin-bottom: 15px;">
-    Invalid username or password.
-</div>
-<div th:if="${param.resetSuccess}"
-     style="color: green; text-align: center; margin-bottom: 15px;">
-    Password reset successful! Please login with your new password.
-</div>
-    
+        <form th:action="@{/login}" method="post">
+
+            <div th:if="${param.error}"
+                 style="color: red; text-align: center; margin-bottom: 15px;">
+                Invalid username or password.
+            </div>
+
+            <div th:if="${param.resetSuccess}"
+                 style="color: green; text-align: center; margin-bottom: 15px;">
+                Password reset successful! Please login with your new password.
+            </div>
+
             <label>Username</label>
             <input type="text" name="username"
                    placeholder="Enter username" required>
@@ -100,14 +115,18 @@
 
             <button type="submit">Sign In</button>
 
-               </form>
+        </form>
 
-        <p style="margin-top: 20px;">
+        <p style="margin-top: 20px; margin-bottom: 0;">
             Don't have an account?
             <a th:href="@{/register}" style="color: #16a085;">
                 Create Account
             </a>
         </p>
+
+        <a th:href="@{/forgot-password}" class="forgot-link">
+            Forgot Password?
+        </a>
 
     </div>
 
